@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Assessment Workspace</title>
+
+  <!-- Monaco Editor Loader -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    #editor {
+      width: 70%;
+      height: 100%;
+    }
+
+    #preview {
+      width: 30%;
+      height: 100%;
+      border-left: 2px solid #ccc;
+    }
+
+    #submitBtn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 12px 25px;
+      font-size: 16px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    #submitBtn:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="editor"></div>
+  <iframe id="preview"></iframe>
+  <button id="submitBtn" onclick="submitCode()">Submit</button>
+
+  <script>
+    require.config({
+      paths: {
+        vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs"
+      }
+    });
+
+    require(["vs/editor/editor.main"], function () {
+      window.editor = monaco.editor.create(
+        document.getElementById("editor"),
+        {
+          value: `<!DOCTYPE html>
+<html>
+<head>
+<style>
+button {
+  background: blue;
+  color: white;
+  padding: 10px;
+  border: none;
+}
+</style>
+</head>
+<body>
+<button onclick="changeText()">Click Me</button>
+<script>
+function changeText() {
+  document.querySelector("button").innerText = "Clicked!";
+}
+<\/script>
+</body>
+</html>`,
+          language: "html",
+          theme: "vs-dark",
+          automaticLayout: true
+        }
+      );
+
+      editor.onDidChangeModelContent(updatePreview);
+      updatePreview();
+    });
+
+    function updatePreview() {
+      const code = editor.getValue();
+      const iframe = document.getElementById("preview");
+      iframe.srcdoc = code;
+    }
+
+    async function submitCode() {
+      const code = editor.getValue();
+
+      try {
+        const res = await fetch("/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ code: code, student: "student1" })
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          // ✅ Store full response for result.html
+          sessionStorage.setItem("assessmentResult", JSON.stringify(data));
+          // ✅ Redirect to result page
+          window.location.href = "/result.html";
+        } else {
+          alert("Error: " + data.error);
+        }
+      } catch (err) {
+        alert("Error submitting code");
+        console.error(err);
+      }
+    }
+  </script>
+</body>
+</html>

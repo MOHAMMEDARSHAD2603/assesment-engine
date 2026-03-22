@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Instructor Dashboard</title>
+  <style>
+    body { font-family: Arial; background: #f4f4f4; padding: 40px; }
+    h1 { text-align: center; margin-bottom: 30px; }
+    .grid { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; }
+    .card { background: white; padding: 20px; border-radius: 10px; width: 220px;
+            box-shadow: 0px 0px 10px rgba(0,0,0,0.1); text-align: center; }
+    .card h2 { margin-bottom: 10px; font-size: 18px; }
+    .card p { font-size: 20px; margin: 0; }
+    .badge { font-size: 12px; color: #fff; background: #4caf50; padding: 2px 6px; border-radius: 4px; margin-left: 5px; }
+  </style>
+</head>
+<body>
+  <h1>Instructor Dashboard</h1>
+  <div class="grid">
+    <div class="card"><h2>Total Assignments</h2><p id="assignments">0</p></div>
+    <div class="card"><h2>Total Submissions</h2><p id="submissions">0</p></div>
+    <div class="card"><h2>Average Score</h2><p id="average">0%</p></div>
+    <div class="card"><h2>Recent Evaluations</h2><p id="recent">0 today</p></div>
+  </div>
+
+  <script>
+    async function loadDashboard() {
+      try {
+        const res = await fetch("/results/leaderboard.json");
+        const leaderboard = await res.json();
+
+        // Total submissions
+        document.getElementById("submissions").innerText = leaderboard.length;
+
+        // Average score
+        const avg = leaderboard.reduce((sum, s) => sum + (s.score || 0), 0) / (leaderboard.length || 1);
+        document.getElementById("average").innerText = avg.toFixed(1) + "%";
+
+        // Assignments (for now assume 1 assignment, or count unique assignment IDs if you add them later)
+        document.getElementById("assignments").innerText = 1;
+
+        // Recent evaluations (today)
+        const today = new Date().toISOString().split("T")[0];
+        const recent = leaderboard.filter(s => (s.timestamp || "").startsWith(today)).length;
+        document.getElementById("recent").innerText = recent + " today";
+      } catch (err) {
+        console.error("Failed to load dashboard:", err);
+      }
+    }
+    loadDashboard();
+  </script>
+</body>
+</html>

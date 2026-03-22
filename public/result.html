@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Assessment Result</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 40px;
+      background: linear-gradient(135deg, #1e3c72, #2a5298); /* Dark blue gradient */
+      text-align: center;
+      margin: 0;
+      color: #f0f0f0;
+    }
+    h1 {
+      font-size: 32px;
+      margin-bottom: 30px;
+      color: #00c6ff; /* Accent cyan */
+    }
+    .section {
+      background: #2c2c2c;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.6);
+      margin-bottom: 40px;
+      max-width: 900px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+    .section h2 {
+      margin-bottom: 15px;
+      color: #ff9800; /* Accent orange */
+    }
+    .section p {
+      font-size: 18px;
+      margin: 8px 0;
+    }
+    img {
+      max-width: 100%;
+      height: auto;
+      border: 2px solid #444;
+      margin-top: 10px;
+      display: block;
+      border-radius: 6px;
+    }
+    .buttons {
+      margin-top: 20px;
+    }
+    button {
+      margin: 10px;
+      padding: 10px 20px;
+      font-size: 16px;
+      background: #00c6ff;
+      color: #121212;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    button:hover {
+      background: #0097a7;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Assessment Result</h1>
+
+  <!-- Score and details block -->
+  <div class="section" id="summary">
+    <p id="score"></p>
+    <p id="details"></p>
+    <p id="rank"></p>
+  </div>
+
+  <!-- Student screenshot block -->
+  <div class="section" id="studentOutput">
+    <h2>Student Screenshot</h2>
+    <img id="studentImage" alt="Student Screenshot">
+  </div>
+
+  <!-- Visual diff block -->
+  <div class="section" id="diff">
+    <h2>Visual Diff</h2>
+    <img id="diffImage" alt="Visual Diff">
+  </div>
+
+  <!-- Navigation buttons -->
+  <div class="buttons">
+    <button onclick="window.location.href='/'">Back to Submit</button>
+    <button onclick="window.location.href='/results/dashboard.html'">View Dashboard</button>
+    <button onclick="window.location.href='/results/report.html'">Back to Report</button>
+  </div>
+
+  <script>
+    const result = JSON.parse(sessionStorage.getItem("assessmentResult"));
+
+    if (result && result.success) {
+      document.getElementById("score").textContent = `Final Score: ${result.score}`;
+      document.getElementById("details").textContent = `Pixel Difference: ${result.diffPixels ?? "N/A"} | Student: ${result.student}`;
+      document.getElementById("studentImage").src = result.studentPath;
+      document.getElementById("diffImage").src = result.diffPath;
+
+      // Load leaderboard to find rank
+      fetch("/results/leaderboard.json")
+        .then(res => res.json())
+        .then(leaderboard => {
+          const rank = leaderboard.findIndex(s => s.student === result.student) + 1;
+          if (rank > 0) {
+            document.getElementById("rank").textContent = `Leaderboard Rank: ${rank}`;
+          }
+        })
+        .catch(() => {
+          document.getElementById("rank").textContent = "Rank not available.";
+        });
+    } else {
+      document.getElementById("score").textContent = "No result found!";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<title>Visual Dashboard</title>
+<style>
+/* polished CSS (navbar, summary, cards, etc.) */
+</style>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+<div class="navbar">📊 Student Visual Dashboard</div>
+<div class="container">
+
+<div class="summary">
+  <div class="summary-card"><h3>Average Score</h3><p id="avgScore">--</p></div>
+  <div class="summary-card"><h3>Highest Score</h3><p id="highScore">--</p></div>
+  <div class="summary-card"><h3>Lowest Score</h3><p id="lowScore">--</p></div>
+</div>
+
+<div class="activity-feed">
+  <h2>Activity Feed</h2>
+  <ul>
+    <li>student1 submitted at 13/3/2026, 11:24:36 am</li><li>student2 submitted at Invalid Date</li>
+  </ul>
+</div>
+
+<div class="chart-container">
+  <h2>Score Distribution</h2>
+  <canvas id="scoreChart"></canvas>
+</div>
+
+<button onclick="downloadCSV()">Download Leaderboard (CSV)</button>
+
+<div class="cards-grid">
+
+<div class="card">
+  <h2>Rank 1: student1</h2>
+  <p><b>Score:</b> 100</p>
+  <p><b>Pixel Difference:</b> 0</p>
+  <p><b>Submitted at:</b> 13/3/2026, 11:24:36 am</p>
+  <div class="section"><h3>Score Breakdown</h3>
+    <ul>
+      <li>DOM: 20</li>
+      <li>CSS: 20</li>
+      <li>JS: 20</li>
+      <li>Visual: 30</li>
+      <li>Libraries: 10</li>
+    </ul>
+  </div>
+  <div class="section"><h3>Breakdown Chart</h3><canvas id="chart-0"></canvas></div>
+  <div class="section"><h3>Student Screenshot</h3><img src="./student1/student.png"></div>
+  <div class="section"><h3>Visual Diff</h3><img src="./student1/diff.png"></div>
+</div>
+<div class="card">
+  <h2>Rank 2: student2</h2>
+  <p><b>Score:</b> 0</p>
+  <p><b>Pixel Difference:</b> 4966</p>
+  <p><b>Submitted at:</b> Invalid Date</p>
+  <div class="section"><h3>Score Breakdown</h3>
+    <ul>
+      <li>DOM: 0</li>
+      <li>CSS: 0</li>
+      <li>JS: 0</li>
+      <li>Visual: 0</li>
+      <li>Libraries: 0</li>
+    </ul>
+  </div>
+  <div class="section"><h3>Breakdown Chart</h3><canvas id="chart-1"></canvas></div>
+  <div class="section"><h3>Student Screenshot</h3><img src="./student2/student.png"></div>
+  <div class="section"><h3>Visual Diff</h3><img src="./student2/diff.png"></div>
+</div>
+</div>
+
+</div>
+<script>
+const leaderboard = [{"student":"student1","score":100,"diffPixels":0,"breakdown":{"dom":20,"css":20,"js":20,"visual":30,"libraries":10},"studentPath":"./student1/student.png","diffPath":"./student1/diff.png","timestamp":"2026-03-13T05:54:36.930Z"},{"student":"student2","score":0,"diffPixels":4966}];
+const labels = leaderboard.map(s => s.student);
+const scores = leaderboard.map(s => s.score);
+
+document.getElementById("avgScore").innerText = scores.length ? (scores.reduce((a,b)=>a+b,0)/scores.length).toFixed(1) : "--";
+document.getElementById("highScore").innerText = scores.length ? Math.max(...scores) : "--";
+document.getElementById("lowScore").innerText = scores.length ? Math.min(...scores) : "--";
+
+const ctx = document.getElementById("scoreChart").getContext("2d");
+new Chart(ctx, {
+  type: "bar",
+  data: {
+    labels: labels,
+    datasets: [{
+      label: "Scores",
+      data: scores,
+      backgroundColor: "rgba(0, 123, 255, 0.6)",
+      borderColor: "rgba(0, 123, 255, 1)",
+      borderWidth: 1
+    }]
+  },
+  options: {
+    scales: {
+      y: {
+        beginAtZero: true,
+        max: 100
+      }
+    }
+  }
+});
+
+// Individual Breakdown Pie Charts
+leaderboard.forEach((s,i) => {
+  const ctxPie = document.getElementById('chart-' + i).getContext("2d");
+  new Chart(ctxPie, {
+    type: "pie",
+    data: {
+      labels: ["DOM","CSS","JS","Visual","Libraries"],
+      datasets: [{
+        data: [
+          s.breakdown?.dom ?? 0,
+          s.breakdown?.css ?? 0,
+          s.breakdown?.js ?? 0,
+          s.breakdown?.visual ?? 0,
+          s.breakdown?.libraries ?? 0
+        ],
+        backgroundColor: [
+          "rgba(255, 99, 132, 0.6)",
+          "rgba(54, 162, 235, 0.6)",
+          "rgba(255, 206, 86, 0.6)",
+          "rgba(75, 192, 192, 0.6)",
+          "rgba(153, 102, 255, 0.6)"
+        ]
+      }]
+    }
+  });
+});
+
+// Export Leaderboard to CSV
+function downloadCSV() {
+  const rows = [["Student","Score","Pixel Difference","Timestamp"]];
+  leaderboard.forEach(s => rows.push([s.student, s.score, s.diffPixels, s.timestamp]));
+const csvContent = "data:text/csv;charset=utf-8," 
+  + rows.map(e => e.join(",")).join("\n");
+  const link = document.createElement("a");
+  link.setAttribute("href", encodeURI(csvContent));
+  link.setAttribute("download", "leaderboard.csv");
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+}
+</script>
+</body>
+</html>

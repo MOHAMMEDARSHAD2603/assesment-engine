@@ -1,0 +1,12 @@
+{
+  "student": "student1",
+  "score": 100,
+  "diffPixels": 0,
+  "breakdown": {
+    "dom": 20,
+    "css": 20,
+    "js": 20,
+    "visual": 30,
+    "libraries": 10
+  }
+}
